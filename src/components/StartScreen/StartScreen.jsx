@@ -1,9 +1,11 @@
+import styles from './StartScreen.module.css';
+
 const StartScreen = ({ startGame }) => {
   return (
-    <div>
-      <h1>Secret Word</h1>
-      <p>Clique no botão abaixo para começar a jogar</p>
-      <button onClick={startGame}>Começar Jogo</button>
+    <div className={styles.container}>
+      <h1 className={styles.title}>Secret Word</h1>
+      <p className={styles.subtitle}>Clique no botão abaixo para começar a jogar</p>
+      <button className={styles.button} onClick={startGame}>Começar Jogo</button>
     </div>
   )
 }

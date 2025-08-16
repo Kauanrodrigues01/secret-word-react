@@ -1,0 +1,74 @@
+{
+  "carro": [
+    "volante",
+    "pneu",
+    "motor",
+    "banco",
+    "porta",
+    "freio",
+    "embreagem",
+    "parabrisa",
+    "retrovisor",
+    "farol"
+  ],
+  "fruta": [
+    "maçã",
+    "banana",
+    "uva",
+    "laranja",
+    "manga",
+    "abacaxi",
+    "melancia",
+    "pera",
+    "morango",
+    "kiwi"
+  ],
+  "corpo": [
+    "coração",
+    "cérebro",
+    "olho",
+    "orelha",
+    "braço",
+    "perna",
+    "mão",
+    "pé",
+    "joelho",
+    "ombro"
+  ],
+  "computador": [
+    "teclado",
+    "mouse",
+    "monitor",
+    "gabinete",
+    "placa-mãe",
+    "processador",
+    "memória",
+    "fonte",
+    "placa de vídeo",
+    "webcam"
+  ],
+  "programação": [
+    "função",
+    "variável",
+    "loop",
+    "classe",
+    "objeto",
+    "condicional",
+    "array",
+    "string",
+    "booleano",
+    "framework"
+  ],
+  "alimento": [
+    "arroz",
+    "feijão",
+    "pão",
+    "carne",
+    "frango",
+    "peixe",
+    "massa",
+    "salada",
+    "batata",
+    "queijo"
+  ]
+}

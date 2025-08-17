@@ -1,7 +1,8 @@
 import { useRef } from 'react';
 import styles from './Game.module.css';
+import React from 'react';
 
-const Game = ({ verifyLetter, pickedWord, pickedCategory, letters, guessedLetters, wrongLetters, guesses, score }) => {
+const Game = React.memo(({ verifyLetter, pickedCategory, letters, guessedLetters, wrongLetters, guesses, score }) => {
   const letterInputRef = useRef();
 
   const handleSubmit = (e) => {
@@ -56,6 +57,6 @@ const Game = ({ verifyLetter, pickedWord, pickedCategory, letters, guessedLetter
       </div>
     </div>
   );
-};
+});
 
 export default Game;

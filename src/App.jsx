@@ -1,133 +1,142 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import "./App.css";
 import Game from "./components/Game/Game";
 import GameOver from "./components/GameOver/GameOver";
 import StartScreen from "./components/StartScreen/StartScreen";
 import getJsonData from "./utils/getJsonData";
 
-const wordsList = getJsonData('/data/words.json').then(
-  (data) => {
-    return data;
-  }
-);
-
-export const stages = [
+const stages = [
   { id: 1, name: "start" },
   { id: 2, name: "game" },
   { id: 3, name: "end" },
 ];
 
-const guessesQuantity = 10;
+const GUESSES_QTY = 10;
 
 function App() {
-  const [gameStage, setGameStage] = useState(stages[2].name);
-  const [words, setWords] = useState(wordsList);
+  const [gameStage, setGameStage] = useState(stages[0].name);
+  const [words, setWords] = useState(null); // start as null, not a Promise
 
   const [pickedWord, setPickedWord] = useState("");
   const [pickedCategory, setPickedCategory] = useState("");
-  const [letters, setLetters] = useState([]);
+  // If you prefer deriving letters instead of state, use the memo below:
+  const letters = useMemo(
+    () => (pickedWord ? pickedWord.split("").map((c) => c.toLowerCase()) : []),
+    [pickedWord]
+  );
 
   const [guessedLetters, setGuessedLetters] = useState([]);
   const [wrongLetters, setWrongLetters] = useState([]);
-  const [guesses, setGuesses] = useState(guessesQuantity);
+  const [guesses, setGuesses] = useState(GUESSES_QTY);
   const [score, setScore] = useState(0);
+  const [gameWon, setGameWon] = useState(false);
 
   useEffect(() => {
+    let mounted = true;
     getJsonData("/data/words.json").then((data) => {
-      setWords(data || {});
+      if (mounted) setWords(data || {});
     });
+    return () => {
+      mounted = false;
+    };
   }, []);
 
+  // Unique letters for O(1) win check
+  const uniqueLetters = useMemo(() => new Set(letters), [letters]);
 
-  const pickWordAndCategory = () => {
-    if (!words || Object.keys(words).length === 0) {
-      console.log("⏳ Dados ainda não carregaram");
-      return;
-    }
+  const pickWordAndCategory = useCallback(() => {
+    if (!words || Object.keys(words).length === 0) return null;
 
     const categories = Object.keys(words);
     const randomCategoryIndex = Math.floor(Math.random() * categories.length);
-    const pickedCategory = categories[randomCategoryIndex];
+    const category = categories[randomCategoryIndex];
 
-    const categoryWords = words[pickedCategory];
-    const ramdomWordIndex = Math.floor(Math.random() * categoryWords.length);
-    const pickedWord = categoryWords[ramdomWordIndex];
+    const categoryWords = words[category];
+    const randomWordIndex = Math.floor(Math.random() * categoryWords.length);
+    const word = categoryWords[randomWordIndex];
 
-    return [pickedCategory, pickedWord];
-  }
+    return [category, word];
+  }, [words]);
 
-  const startGame = () => {
-    const [category, word] = pickWordAndCategory();
-    const letters = word.split("").map((letra) => letra.toLowerCase())
-    
+  const clearLetterStates = useCallback(() => {
+    setGuessedLetters([]);
+    setWrongLetters([]);
+    setGuesses(GUESSES_QTY);
+  }, []);
+
+  const startGame = useCallback(() => {
+    if (!words) return;
+    clearLetterStates();
+    setGameWon(false); // resetar estado de vitória
+    const picked = pickWordAndCategory();
+    if (!picked) return;
+
+    const [category, word] = picked;
     setPickedCategory(category);
     setPickedWord(word);
-    setLetters(letters);
-
     setGameStage(stages[1].name);
-  };
+  }, [words, pickWordAndCategory, clearLetterStates]);
 
-  const verifyLetter = (letter) => {
-    const normalizedLetter = letter.toLowerCase();
+  const verifyLetter = useCallback(
+    (rawLetter) => {
+      const normalized = rawLetter.toLowerCase();
 
-    if (guessedLetters.includes(normalizedLetter) || wrongLetters.includes(normalizedLetter)) {
-      return;
-    }
+      // avoid duplicates
+      if (
+        guessedLetters.includes(normalized) ||
+        wrongLetters.includes(normalized)
+      ) {
+        return;
+      }
 
-    if (letters.includes(normalizedLetter)) {
-      setGuessedLetters((prev) => {
-        const updatedGuessed = [...prev, normalizedLetter];
-        
-        // pontua 10 pontos por letra correta
-        setScore((prevScore) => prevScore + 10);
+      if (letters.includes(normalized)) {
+        setGuessedLetters((prev) => {
+          const next = [...prev, normalized]; // unique by construction
 
-        // verifica se venceu
-        const allLettersGuessed = letters.every((ltr) => updatedGuessed.includes(ltr));
-        if (allLettersGuessed) {
-          console.log("Ganhou!");
-          setScore((prevScore) => prevScore + 50); // bônus por completar a palavra
-          setGameStage(stages[2].name); // vai para tela de game over/vitória
-        }
+          // +10 per correct unique letter
+          setScore((s) => s + 10);
 
-        return updatedGuessed;
-      });
-    } else {
-      setWrongLetters((prev) => [...prev, normalizedLetter]);
-      setGuesses((prev) => prev - 1);
-    }
-  };
+          // win check em O(1): acertos únicos === letras únicas
+          if (next.length === uniqueLetters.size) {
+            setScore((s) => s + 50); // bônus
+            setGameWon(true); // ganhou
+            setGameStage(stages[2].name);
+          }
 
+          return next;
+        });
+      } else {
+        setWrongLetters((prev) => [...prev, normalized]);
+        setGuesses((g) => g - 1);
+      }
+    },
+    [letters, guessedLetters, wrongLetters, uniqueLetters.size]
+  );
 
-  const clearLetterStates = () => {
-    setGuessedLetters([])
-    setWrongLetters([])
-    setGuesses(guessesQuantity)
-  }
-
-  useEffect(() => { 
+  useEffect(() => {
     if (guesses <= 0) {
-      // reset game
-      clearLetterStates()
-
-      setGameStage(stages[2].name)
+      clearLetterStates();
+      setGameWon(false); // perdeu
+      setGameStage(stages[2].name);
     }
-   }, [guesses])
+  }, [guesses, clearLetterStates]);
 
-
-  const restartGame = () => {
-    setScore(0)
+  const restartGame = useCallback(() => {
+    setScore(0);
+    setPickedWord("");
+    setPickedCategory("");
+    setGameWon(false);
+    clearLetterStates();
     setGameStage(stages[0].name);
-  };
+  }, [clearLetterStates]);
 
   return (
     <div className="App">
-      {gameStage === "start" && (
-        <StartScreen startGame={startGame} />
-      )}
+      {gameStage === "start" && <StartScreen startGame={startGame} />}
+
       {gameStage === "game" && (
         <Game
           verifyLetter={verifyLetter}
-          pickedWord={pickedWord}
           pickedCategory={pickedCategory}
           letters={letters}
           guessedLetters={guessedLetters}
@@ -136,8 +145,15 @@ function App() {
           score={score}
         />
       )}
+
       {gameStage === "end" && (
-        <GameOver restartGame={restartGame} score={score} />
+        <GameOver
+          restartGame={restartGame}
+          score={score}
+          guesses={guesses}
+          pickedWord={pickedWord}
+          gameWon={gameWon}
+        />
       )}
     </div>
   );

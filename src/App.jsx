@@ -1,4 +1,4 @@
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
 import Game from "./components/Game/Game";
 import GameOver from "./components/GameOver/GameOver";
@@ -17,12 +17,20 @@ export const stages = [
   { id: 3, name: "end" },
 ];
 
+const guessesQuantity = 10;
+
 function App() {
-  const [gameStage, setGameStage] = useState(stages[0].name);
+  const [gameStage, setGameStage] = useState(stages[2].name);
   const [words, setWords] = useState(wordsList);
+
   const [pickedWord, setPickedWord] = useState("");
   const [pickedCategory, setPickedCategory] = useState("");
   const [letters, setLetters] = useState([]);
+
+  const [guessedLetters, setGuessedLetters] = useState([]);
+  const [wrongLetters, setWrongLetters] = useState([]);
+  const [guesses, setGuesses] = useState(guessesQuantity);
+  const [score, setScore] = useState(0);
 
   useEffect(() => {
     getJsonData("/data/words.json").then((data) => {
@@ -59,11 +67,55 @@ function App() {
     setGameStage(stages[1].name);
   };
 
-  const verifyLetter = () => {
-    setGameStage(stages[2].name);
+  const verifyLetter = (letter) => {
+    const normalizedLetter = letter.toLowerCase();
+
+    if (guessedLetters.includes(normalizedLetter) || wrongLetters.includes(normalizedLetter)) {
+      return;
+    }
+
+    if (letters.includes(normalizedLetter)) {
+      setGuessedLetters((prev) => {
+        const updatedGuessed = [...prev, normalizedLetter];
+        
+        // pontua 10 pontos por letra correta
+        setScore((prevScore) => prevScore + 10);
+
+        // verifica se venceu
+        const allLettersGuessed = letters.every((ltr) => updatedGuessed.includes(ltr));
+        if (allLettersGuessed) {
+          console.log("Ganhou!");
+          setScore((prevScore) => prevScore + 50); // bônus por completar a palavra
+          setGameStage(stages[2].name); // vai para tela de game over/vitória
+        }
+
+        return updatedGuessed;
+      });
+    } else {
+      setWrongLetters((prev) => [...prev, normalizedLetter]);
+      setGuesses((prev) => prev - 1);
+    }
   };
 
+
+  const clearLetterStates = () => {
+    setGuessedLetters([])
+    setWrongLetters([])
+    setGuesses(guessesQuantity)
+  }
+
+  useEffect(() => { 
+    if (guesses <= 0) {
+      // reset game
+      clearLetterStates()
+
+      setGameStage(stages[2].name)
+    }
+   }, [guesses])
+
+
   const restartGame = () => {
+    setScore(0)
     setGameStage(stages[0].name);
   };
 
@@ -75,10 +127,17 @@ function App() {
       {gameStage === "game" && (
         <Game
           verifyLetter={verifyLetter}
+          pickedWord={pickedWord}
+          pickedCategory={pickedCategory}
+          letters={letters}
+          guessedLetters={guessedLetters}
+          wrongLetters={wrongLetters}
+          guesses={guesses}
+          score={score}
         />
       )}
       {gameStage === "end" && (
-        <GameOver restartGame={restartGame} />
+        <GameOver restartGame={restartGame} score={score} />
       )}
     </div>
   );

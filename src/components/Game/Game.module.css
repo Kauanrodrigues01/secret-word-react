@@ -68,14 +68,17 @@
 }
 
 .letterInput {
-    width: 20vw;              /* largura relativa à tela */
+    width: 10vw;              /* largura relativa à tela */
     aspect-ratio: 1 / 1;      /* força altura igual à largura */
-    min-width: 30px;
+    min-width: 10px;
     max-width: 60px;
     border: 2px solid #000;
     border-radius: 0;
     padding: 0.5em;
-    font-size: 1rem;
+    font-size: clamp(1rem, 4vw, 4rem);
+    text-align: center;
+    text-transform: uppercase;
+    outline: none;
 }
 
 .sendLetterButton {
@@ -87,6 +90,12 @@
     border: 2px solid #fff;
     background-color: #16469F;
     color: #fff;
+    transition: all 0.3s ease-in-out;
+}
+
+.sendLetterButton:hover {
+    background-color: #2e6de2;
+    transform: scale(1.1);
 }
 
 .wrongLettersContainer {
@@ -104,9 +113,5 @@
 @media (max-width: 500px) {
     .container h1 {
         font-size: 2rem;
-    }
-
-    .letter, .blankLetter {
-
     }
 }

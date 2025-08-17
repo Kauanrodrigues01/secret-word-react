@@ -12,7 +12,7 @@
     "farol"
   ],
   "fruta": [
-    "maçã",
+    "maca",
     "banana",
     "uva",
     "laranja",
@@ -24,14 +24,14 @@
     "kiwi"
   ],
   "corpo": [
-    "coração",
-    "cérebro",
+    "coracao",
+    "cerebro",
     "olho",
     "orelha",
-    "braço",
+    "braco",
     "perna",
-    "mão",
-    "pé",
+    "mao",
+    "pe",
     "joelho",
     "ombro"
   ],
@@ -40,16 +40,16 @@
     "mouse",
     "monitor",
     "gabinete",
-    "placa-mãe",
+    "placamae",
     "processador",
-    "memória",
+    "memoria",
     "fonte",
-    "placa de vídeo",
+    "placadevideo",
     "webcam"
   ],
-  "programação": [
-    "função",
-    "variável",
+  "programacao": [
+    "funcao",
+    "variavel",
     "loop",
     "classe",
     "objeto",
@@ -61,8 +61,8 @@
   ],
   "alimento": [
     "arroz",
-    "feijão",
-    "pão",
+    "feijao",
+    "pao",
     "carne",
     "frango",
     "peixe",

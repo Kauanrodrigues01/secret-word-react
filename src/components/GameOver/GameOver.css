@@ -1,0 +1,53 @@
+div {
+    color: #fff;
+}
+
+h1 {
+    font-size: 4rem;
+    margin-top: 5rem;
+    font-weight: bold;
+}
+
+h2 {
+    margin-top: 1rem;
+    font-size: 2rem;
+}
+
+h2 span {
+    color: rgb(253, 253, 13);
+    font-weight: bolder;
+}
+
+button {
+    margin-top: 2rem;
+    height: 50px;
+    width: 200px;
+    border-radius: 30px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    border: 2px solid #fff;
+    background-color: #16469F;
+    color: #fff;
+    transition: all 0.3s ease-in-out;
+}
+
+button:hover {
+    background-color: #2e6de2;
+    transform: scale(1.1);
+}
+
+@media (max-width: 500px) {
+    h1 {
+        font-size: 2rem;
+    }
+
+    h2 {
+        font-size: 1.2rem;
+    }
+
+    button {
+        width: 160px;
+        height: 40px;
+        font-size: 1.2rem;
+    }
+}

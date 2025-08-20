@@ -22,7 +22,7 @@ Secret Word é um jogo de adivinhação de palavras desenvolvido com React e Vit
 
 1. Clone o repositório:
 	```bash
-	git clone https://github.com/seu-usuario/secret-word.git
+	https://github.com/Kauanrodrigues01/secret-word-react.git
 	cd secret-word
 	```
 2. Instale as dependências:
